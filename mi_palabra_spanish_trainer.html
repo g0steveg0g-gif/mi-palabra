@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173f35">
+<title>Mi Palabra — Spanish Trainer</title>
+<style>
+:root{--ink:#18352e;--muted:#66756f;--green:#174b3d;--mint:#e8f2ec;--paper:#fbfaf6;--line:#e4e8e1;--gold:#d7a84b;--red:#a7463e}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 25px;border-radius:0 0 24px 24px}
+.wrap{max-width:680px;margin:auto;padding:0 16px 34px}
+.brand{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+h1{font-size:28px;margin:5px 0 2px}header p{margin:0;color:#dce9e2;font-size:14px}
+main{margin-top:18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}
+.stat strong{display:block;font-size:25px}.stat span{font-size:12px;color:var(--muted)}
+.panel{background:white;border:1px solid var(--line);border-radius:19px;padding:17px;margin-top:15px;box-shadow:0 4px 18px #173f3508}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.pill{font-size:11px;border-radius:99px;padding:5px 9px;background:var(--mint);color:var(--green);font-weight:700}
+h2{font-size:19px;margin:5px 0 12px}.word{font-size:32px;font-weight:750;letter-spacing:-.03em;margin:20px 0 7px}
+.sentence{font-size:19px;line-height:1.5;margin:8px 0 15px}.translation{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;color:var(--muted)}
+button{border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:white;width:100%;margin-top:12px}.secondary{background:var(--mint);color:var(--green)}
+.ghost{background:transparent;color:var(--muted);padding:8px}
+input{width:100%;padding:14px;border:1px solid #cbd5ce;border-radius:12px;font-size:17px;margin-top:8px;color:var(--ink)}
+.hint{font-size:13px;color:var(--muted);margin:8px 0}.feedback{padding:11px;border-radius:11px;margin-top:10px;font-size:14px}
+.good{background:#e7f4e9;color:#205b32}.bad{background:#fff0ed;color:#8e3029}
+.progress{height:7px;background:#edf0eb;border-radius:20px;overflow:hidden;margin:9px 0 0}.progress i{display:block;height:100%;background:var(--gold);width:0}
+.wordlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}.worditem{border:1px solid var(--line);border-radius:12px;padding:11px 12px}.worditem strong{display:block}.worditem small{color:var(--muted)}
+.tabs{display:flex;gap:7px;margin-top:15px}.tabs button{flex:1;background:#edf1ec;color:var(--muted);padding:10px 6px;font-size:13px}.tabs button.active{background:var(--green);color:white}
+.hidden{display:none!important}.foot{font-size:12px;color:var(--muted);text-align:center;margin:18px 4px}
+@media(min-width:600px){header{padding:28px 24px 30px}.wrap{padding-left:22px;padding-right:22px}.panel{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand">Spanish vocabulary trainer</div><h1>Mi Palabra</h1>
+ <p>Three words at a time. Learn them, use them, keep them.</p>
+</div></header>
+<div class="wrap"><main>
+ <section class="stats">
+  <div class="stat"><strong id="activeCount">3</strong><span>Active words</span></div>
+  <div class="stat"><strong id="masteredCount">0</strong><span>Mastered</span></div>
+  <div class="stat"><strong id="archiveCount">0</strong><span>Archived</span></div>
+ </section>
+ <nav class="tabs">
+  <button class="active" data-tab="study">Study</button><button data-tab="archive">Archive</button><button data-tab="progress">Progress</button>
+ </nav>
+ <section id="studyView">
+  <div class="panel">
+   <div class="row"><span class="eyebrow" id="stageLabel">Phase 1 · Discover</span><span class="pill" id="wordPosition">Word 1 of 3</span></div>
+   <div class="progress"><i id="stageProgress" style="width:33%"></i></div>
+   <div id="learnPanel">
+    <div class="eyebrow" style="margin-top:22px">Spanish word</div>
+    <div class="word" id="spanishWord">aprovechar</div>
+    <div class="eyebrow">In a sentence</div>
+    <div class="sentence" id="spanishSentence">Debemos aprovechar el buen tiempo.</div>
+    <div id="learnBack" class="translation hidden">
+     <div class="eyebrow">English translation</div>
+     <div class="word" style="font-size:24px" id="englishWord">to make the most of</div>
+     <p id="englishSentence">We should make the most of the good weather.</p>
+    </div>
+    <button class="primary" id="revealBtn">Turn over · English</button>
+    <button class="secondary hidden" id="startRecallBtn" style="width:100%;margin-top:9px">I’m ready to practise</button>
+   </div>
+   <div id="recallPanel" class="hidden">
+    <div class="eyebrow" style="margin-top:22px">Translate into Spanish</div>
+    <div class="word" style="font-size:25px" id="englishPrompt">to make the most of</div>
+    <div class="sentence" id="englishPromptSentence">We should make the most of the good weather.</div>
+    <label for="answer" class="eyebrow">Your Spanish word</label>
+    <input id="answer" autocomplete="off" autocapitalize="none" placeholder="Type the Spanish word">
+    <p class="hint">Type the vocabulary word, not the whole sentence. Accents and capital letters are checked flexibly.</p>
+    <button class="primary" id="checkBtn">Check my answer</button>
+    <div id="feedback" class="hidden"></div>
+    <button class="secondary hidden" id="nextBtn" style="width:100%;margin-top:9px">Next review</button>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="row"><h2 style="margin:0">Your active words</h2><span class="eyebrow">3 in rotation</span></div>
+   <div class="wordlist" id="activeList"></div>
+  </div>
+ </section>
+ <section id="archiveView" class="hidden"><div class="panel"><h2>Mastered words</h2><p class="hint">Words move here after three correct answers in a row. A fresh word takes their place.</p><div id="archiveList" class="wordlist"></div></div></section>
+ <section id="progressView" class="hidden"><div class="panel"><h2>Your learning progress</h2><p id="progressText">You are just getting started.</p><p class="hint">A word is mastered after three consecutive correct answers. A mistake resets its streak, so you can be confident you really know it.</p><button class="secondary" id="resetBtn">Reset all progress</button></div></section>
+ <p class="foot">Your progress is saved on this device in this browser. Use the same browser and avoid clearing its website data.</p>
+</main></div>
+<script>
+const bank=[
+ {es:"aprovechar",en:"to make the most of",s:"Debemos aprovechar el buen tiempo.",t:"We should make the most of the good weather."},
+ {es:"averiguar",en:"to find out",s:"Voy a averiguar qué ha pasado.",t:"I’m going to find out what happened."},
+ {es:"desperdiciar",en:"to waste",s:"No quiero desperdiciar esta oportunidad.",t:"I don’t want to waste this opportunity."},
+ {es:"lograr",en:"to manage to / achieve",s:"Por fin logró terminar el trabajo.",t:"At last, she managed to finish the work."},
+ {es:" darse cuenta",en:"to realise",s:"Me di cuenta de que estaba equivocado.",t:"I realised that I was wrong."},
+ {es:"aunque",en:"although / even though",s:"Aunque llovía, salimos a caminar.",t:"Although it was raining, we went for a walk."},
+ {es:"entorno",en:"surroundings / environment",s:"Me gusta vivir en un entorno tranquilo.",t:"I like living in peaceful surroundings."},
+ {es:"apenas",en:"hardly / barely",s:"Apenas tuve tiempo para desayunar.",t:"I barely had time to eat breakfast."},
+ {es:"mantener",en:"to maintain / keep",s:"Es importante mantener la calma.",t:"It is important to keep calm."},
+ {es:"surgir",en:"to arise / come up",s:"A veces surgen problemas inesperados.",t:"Sometimes unexpected problems arise."},
+ {es:"costumbre",en:"habit / custom",s:"Tengo la costumbre de leer por la noche.",t:"I have the habit of reading at night."},
+ {es:"evitar",en:"to avoid",s:"Intento evitar el tráfico de la mañana.",t:"I try to avoid the morning traffic."},
+ {es:"disfrutar",en:"to enjoy",s:"Disfrutamos mucho del paseo por el campo.",t:"We really enjoyed the walk in the countryside."},
+ {es:"acostumbrarse",en:"to get used to",s:"Me estoy acostumbrando al clima.",t:"I’m getting used to the climate."},
+ {es:"plantear",en:"to raise / put forward",s:"Quiero plantear una pregunta.",t:"I want to raise a question."},
+ {es:"apoyar",en:"to support",s:"Siempre puedes apoyar a tus amigos.",t:"You can always support your friends."},
+ {es:"desarrollar",en:"to develop",s:"Quiero desarrollar mi vocabulario.",t:"I want to develop my vocabulary."},
+ {es:"aparecer",en:"to appear / show up",s:"El sol apareció entre las nubes.",t:"The sun appeared between the clouds."},
+ {es:"conseguir",en:"to obtain / manage to",s:"Conseguimos encontrar el camino.",t:"We managed to find the way."},
+ {es:"merecer",en:"to deserve",s:"Este lugar merece una visita.",t:"This place deserves a visit."}
+];
+const KEY="miPalabra_v1";
+let state=load();
+function fresh(){return {active:bank.slice(0,3).map((w,i)=>({...w,id:i,phase:"learn",streak:0,attempts:0,correct:0,shown:false})),archive:[],next:3,current:0,totalCorrect:0,totalAttempts:0}}
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.active&&x.archive)return x}catch(e){}return fresh()}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+const $=id=>document.getElementById(id);
+function norm(s){return s.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," ")}
+function current(){if(!state.active.length)return null;state.current=Math.min(state.current,state.active.length-1);return state.active[state.current]}
+function render(){
+ $("activeCount").textContent=state.active.length;$("masteredCount").textContent=state.archive.length;$("archiveCount").textContent=state.archive.length;
+ const w=current();
+ if(w){
+  $("wordPosition").textContent=`Word ${state.current+1} of ${state.active.length}`;
+  $("stageLabel").textContent=w.phase==="learn"?"Phase 1 · Discover":"Phase 2 · Recall";
+  $("stageProgress").style.width=w.phase==="learn"?"50%":"100%";
+  $("learnPanel").classList.toggle("hidden",w.phase!=="learn");$("recallPanel").classList.toggle("hidden",w.phase!=="recall");
+  $("spanishWord").textContent=w.es;$("spanishSentence").textContent=w.s;$("englishWord").textContent=w.en;$("englishSentence").textContent=w.t;
+  $("learnBack").classList.toggle("hidden",!w.shown);$("revealBtn").classList.toggle("hidden",w.shown);$("startRecallBtn").classList.toggle("hidden",!w.shown);
+  $("englishPrompt").textContent=w.en;$("englishPromptSentence").textContent=w.t;
+  $("answer").value="";$("feedback").className="hidden";$("nextBtn").classList.add("hidden");$("checkBtn").classList.remove("hidden");
+ } else {$("stageLabel").textContent="All caught up";$("wordPosition").textContent="0 active"}
+ $("activeList").innerHTML=state.active.map((x,i)=>`<div class="worditem"><div class="row"><strong>${esc(x.es)}</strong><span class="pill">${x.phase==="learn"?"Discover":"Recall"}</span></div><small>${esc(x.en)} · ${x.streak}/3 consecutive correct</small></div>`).join("")||"<p class='hint'>No active words.</p>";
+ $("archiveList").innerHTML=state.archive.slice().reverse().map(x=>`<div class="worditem"><strong>${esc(x.es)}</strong><small>${esc(x.en)} · ${esc(x.s)}</small></div>`).join("")||"<p class='hint'>Your mastered words will appear here.</p>";
+ $("progressText").textContent=`You have mastered ${state.archive.length} word${state.archive.length===1?"":"s"}, with ${state.totalCorrect} correct answer${state.totalCorrect===1?"":"s"} from ${state.totalAttempts} attempts.`;
+ save();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("revealBtn").onclick=()=>{let w=current();w.shown=true;render()};
+$("startRecallBtn").onclick=()=>{let w=current();w.phase="recall";render();$("answer").focus()};
+function advance(){if(!state.active.length)return;state.current=(state.current+1)%state.active.length;render()}
+$("checkBtn").onclick=()=>{
+ let w=current(),v=$("answer").value;if(!v.trim()){$("answer").focus();return}
+ let ok=norm(v)===norm(w.es);w.attempts++;state.totalAttempts++;
+ if(ok){w.streak++;w.correct++;state.totalCorrect++;$("feedback").className="feedback good";$("feedback").innerHTML=`Correcto — that’s right! <strong>${esc(w.es)}</strong><br>${w.streak} of 3 consecutive correct.`}
+ else{w.streak=0;$("feedback").className="feedback bad";$("feedback").innerHTML=`Not quite. The answer is <strong>${esc(w.es)}</strong>. Your consecutive score starts again at zero.`}
+ $("feedback").classList.remove("hidden");$("checkBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");
+ if(w.streak>=3){$("nextBtn").textContent="Archive word & load a new one"}
+ else{$("nextBtn").textContent="Next review"}
+ save();
+};
+$("nextBtn").onclick=()=>{
+ let w=current();
+ if(w&&w.streak>=3){
+  state.archive.push({...w,masteredAt:new Date().toISOString()});
+  const freshWord=bank[state.next%bank.length];state.next++;
+  state.active[state.current]={...freshWord,id:Date.now(),phase:"learn",streak:0,attempts:0,correct:0,shown:false};
+ }
+ advance();
+};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
+ ["study","archive","progress"].forEach(t=>$(t+"View").classList.toggle("hidden",t!==b.dataset.tab));
+});
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("checkBtn").classList.contains("hidden"))$("checkBtn").click()});
+$("resetBtn").onclick=()=>{if(confirm("This will erase your active words and archive. Are you sure?")){state=fresh();render();document.querySelector('[data-tab="study"]').click()}};
+render();
+</script>
+</body></html>
